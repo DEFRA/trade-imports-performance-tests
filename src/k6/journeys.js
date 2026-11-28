@@ -36,7 +36,7 @@ const JSON_HEADERS = { 'content-type': 'application/json' }
 
 const REVIEW_PAGES = 3
 const READ_BACK_PAGES = 3
-const AMEND_START_AND_EDIT_PAGES = 3
+const AMEND_START_AND_EDIT_PAGES = 4
 const CANCEL_AMEND_PAGES = 2
 const RESUBMIT_AMEND_PAGES = 3
 const AMENDMENT_SUFFIX = '-A'
@@ -303,8 +303,6 @@ const readBack = (run, context) => {
   check(view, {
     'submitted notification view reads back': (page) => page.status === HTTP_OK
   })
-
-  return search
 }
 
 const cancelAmendment = (run, context) => {
@@ -323,14 +321,14 @@ const cancelAmendment = (run, context) => {
   })
 }
 
-const amend = (run, walker, crumb) => {
+const amend = (run, walker) => {
   const amending = walker.withClass(TRAFFIC_CLASSES.AMENDMENT)
   const context = contextFor(run, amending, run.id, AMENDMENT_SUFFIX)
-  const review = amending.post(
-    `${context.base}/amend`,
-    { crumb },
+  const confirmation = amending.open(
+    pagePath(context, 'amend'),
     run.shared.amend
   )
+  const review = amending.submit(confirmation, {}, run.shared.amendSave)
 
   check(review, {
     'amendment started': (page) =>
@@ -386,10 +384,10 @@ const finishNotification = (run, context) => {
     return false
   }
 
-  const search = readBack(run, context)
+  readBack(run, context)
 
   if (run.amends) {
-    amend(run, context.walker, search.crumb)
+    amend(run, context.walker)
   }
 
   return true

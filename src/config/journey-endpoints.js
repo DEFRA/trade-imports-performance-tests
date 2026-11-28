@@ -75,6 +75,7 @@ export const sharedEndpoints = (prefix) => ({
   declaration: `${prefix}-declaration`,
   declarationSave: `${prefix}-declaration-save`,
   amend: `${prefix}-amend`,
+  amendSave: `${prefix}-amend-save`,
   cancelAmend: `${prefix}-cancel-amend`,
   cancelAmendSave: `${prefix}-cancel-amend-save`
 })

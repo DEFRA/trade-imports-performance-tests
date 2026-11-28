@@ -63,6 +63,7 @@ const ANIMALS_PAGES = [
   'animals-declaration',
   'animals-declaration-save',
   'animals-amend',
+  'animals-amend-save',
   'animals-cancel-amend',
   'animals-cancel-amend-save'
 ]
@@ -102,6 +103,7 @@ const PLANTS_PAGES = [
   'plants-declaration',
   'plants-declaration-save',
   'plants-amend',
+  'plants-amend-save',
   'plants-cancel-amend',
   'plants-cancel-amend-save'
 ]
