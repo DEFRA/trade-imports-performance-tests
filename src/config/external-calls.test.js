@@ -96,9 +96,9 @@ describe('EXTERNAL_CALLS', () => {
 })
 
 describe('SCHEME_BY_SERVICE', () => {
-  test('reads external calls PascalCase from ins-frontend and dotted from the rest, and page requests dotted from animals-frontend and plants-frontend', () => {
+  test('reads external calls dotted from every service, and page requests dotted from animals-frontend and plants-frontend', () => {
     expect(SCHEME_BY_SERVICE).toEqual({
-      'trade-imports-ins-frontend': { externalCalls: 'pascal' },
+      'trade-imports-ins-frontend': { externalCalls: 'dotted' },
       'trade-imports-animals-frontend': {
         externalCalls: 'dotted',
         pageRequests: 'dotted'
@@ -134,16 +134,8 @@ describe('SCHEME_BY_SERVICE', () => {
 })
 
 describe('METRIC_SCHEMES', () => {
-  test('names the PascalCase and the dotted metrics and dimensions of external calls, and the dotted ones of page requests', () => {
+  test('names the dotted metrics and dimensions of external calls and of page requests', () => {
     expect(METRIC_SCHEMES).toEqual({
-      pascal: {
-        externalCalls: {
-          duration: 'ExternalCallDuration',
-          failure: 'ExternalCallFailure',
-          dependency: 'Dependency',
-          operation: 'Operation'
-        }
-      },
       dotted: {
         externalCalls: {
           duration: 'external.call.duration',

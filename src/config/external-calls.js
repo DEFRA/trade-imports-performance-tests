@@ -1,19 +1,10 @@
 import { freezeDeep } from './traffic.js'
 
 /**
- * The CloudWatch metric and dimension names of each way of publishing, `pascal`
- * or `dotted`: the names of its external calls and, for `dotted`, of its page
- * requests.
+ * The CloudWatch metric and dimension names of each way of publishing, today
+ * only `dotted`: the names of its external calls and of its page requests.
  */
 export const METRIC_SCHEMES = freezeDeep({
-  pascal: {
-    externalCalls: {
-      duration: 'ExternalCallDuration',
-      failure: 'ExternalCallFailure',
-      dependency: 'Dependency',
-      operation: 'Operation'
-    }
-  },
   dotted: {
     externalCalls: {
       duration: 'external.call.duration',
@@ -50,12 +41,11 @@ const FRONTENDS = Object.freeze([
 ])
 
 /**
- * The metric scheme, `pascal` or `dotted`, each service publishes its external
- * calls with, and a journey frontend its page requests with, keyed by its CDP
- * service name.
+ * The metric scheme each service publishes its external calls with, and a
+ * journey frontend its page requests with, keyed by its CDP service name.
  */
 export const SCHEME_BY_SERVICE = freezeDeep({
-  'trade-imports-ins-frontend': { externalCalls: 'pascal' },
+  'trade-imports-ins-frontend': { externalCalls: 'dotted' },
   'trade-imports-animals-frontend': {
     externalCalls: 'dotted',
     pageRequests: 'dotted'

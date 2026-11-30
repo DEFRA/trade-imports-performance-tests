@@ -60,10 +60,10 @@ describe('metricDataRequest', () => {
       MetricStat: {
         Metric: {
           Namespace: 'trade-imports-ins-frontend',
-          MetricName: 'ExternalCallDuration',
+          MetricName: 'external.call.duration',
           Dimensions: [
-            { Name: 'Dependency', Value: 'defra-id' },
-            { Name: 'Operation', Value: 'openid-configuration' }
+            { Name: 'dependency', Value: 'defra-id' },
+            { Name: 'operation', Value: 'openid-configuration' }
           ]
         },
         Period: 480,
@@ -81,7 +81,12 @@ describe('metricDataRequest', () => {
       'trade-imports-ins-frontend',
       'defra-id',
       'openid-configuration',
-      ['ExternalCallDuration', 'ExternalCallFailure', 'Dependency', 'Operation']
+      [
+        'external.call.duration',
+        'external.call.failure',
+        'dependency',
+        'operation'
+      ]
     ],
     [
       'trade-imports-animals-frontend',
@@ -492,7 +497,7 @@ describe('externalCallLines', () => {
     ])
   })
 
-  test('names the PascalCase metric and dimensions for a frontend call with no datapoints', () => {
+  test('names the dot-case metric and dimensions for a frontend call with no datapoints', () => {
     expect(
       externalCallLines(
         report({
@@ -501,7 +506,7 @@ describe('externalCallLines', () => {
         })
       )
     ).toEqual([
-      'External call: trade-imports-ins-frontend defra-id openid-configuration not measured: no ExternalCallDuration datapoints by Dependency=defra-id, Operation=openid-configuration in namespace trade-imports-ins-frontend'
+      'External call: trade-imports-ins-frontend defra-id openid-configuration not measured: no external.call.duration datapoints by dependency=defra-id, operation=openid-configuration in namespace trade-imports-ins-frontend'
     ])
   })
 
