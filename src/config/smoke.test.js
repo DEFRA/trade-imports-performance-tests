@@ -37,6 +37,7 @@ const SHARED_ROLES = [
   'declaration',
   'declaration-save',
   'amend',
+  'amend-save',
   'cancel-amend',
   'cancel-amend-save'
 ]
