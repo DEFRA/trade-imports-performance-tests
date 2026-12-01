@@ -1,28 +1,30 @@
 import { freezeDeep } from './traffic.js'
 
 /**
- * The CloudWatch metric and dimension names of each way of publishing, today
- * only `dotted`: the names of its external calls and of its page requests.
+ * The CloudWatch metric and dimension names every service publishes its
+ * external calls with.
  */
-export const METRIC_SCHEMES = freezeDeep({
-  dotted: {
-    externalCalls: {
-      duration: 'external.call.duration',
-      failure: 'external.call.failure',
-      dependency: 'dependency',
-      operation: 'operation'
-    },
-    pageRequests: {
-      dimension: { Name: 'request.kind', Value: 'page' },
-      backendCalls: 'page.request.backend.calls',
-      sessionResolutions: 'page.request.session.resolutions'
-    }
-  }
+export const EXTERNAL_CALL_METRIC_NAMES = Object.freeze({
+  duration: 'external.call.duration',
+  failure: 'external.call.failure',
+  dependency: 'dependency',
+  operation: 'operation'
 })
 
 /**
- * Each external call statistic: its result key, the scheme metric it comes
- * from (`duration` or `failure`) and the CloudWatch statistic.
+ * The CloudWatch metric and dimension names a journey frontend publishes its
+ * page request counts with.
+ */
+export const PAGE_REQUEST_METRIC_NAMES = freezeDeep({
+  dimension: { Name: 'request.kind', Value: 'page' },
+  backendCalls: 'page.request.backend.calls',
+  sessionResolutions: 'page.request.session.resolutions'
+})
+
+/**
+ * Each external call statistic: its result key, the metric of
+ * `EXTERNAL_CALL_METRIC_NAMES` it comes from (`duration` or `failure`) and the
+ * CloudWatch statistic.
  * `SampleCount` of the duration is the call count, and `Average` of the
  * failure metric is the error rate.
  */
@@ -39,24 +41,6 @@ const FRONTENDS = Object.freeze([
   'trade-imports-animals-frontend',
   'trade-imports-plants-frontend'
 ])
-
-/**
- * The metric scheme each service publishes its external calls with, and a
- * journey frontend its page requests with, keyed by its CDP service name.
- */
-export const SCHEME_BY_SERVICE = freezeDeep({
-  'trade-imports-ins-frontend': { externalCalls: 'dotted' },
-  'trade-imports-animals-frontend': {
-    externalCalls: 'dotted',
-    pageRequests: 'dotted'
-  },
-  'trade-imports-plants-frontend': {
-    externalCalls: 'dotted',
-    pageRequests: 'dotted'
-  },
-  'trade-imports-reference-data': { externalCalls: 'dotted' },
-  'trade-imports-dynamics-gateway': { externalCalls: 'dotted' }
-})
 
 const DEFRA_ID_OPERATIONS = Object.freeze([
   { operation: 'openid-configuration', interfaceId: null },

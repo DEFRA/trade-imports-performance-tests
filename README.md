@@ -375,26 +375,26 @@ The verdict is reported, never gated: it does not fail the run. The stub-ceiling
 
 The stubs can only be as realistic as the figures behind them. So every INS service that calls a system outside the boundary measures each call, and a load run's report reads the figures back.
 
-Each service publishes to CloudWatch, in a namespace that is its CDP name, a duration and a failure metric for each call, with one dimension set naming the dependency and the operation. Every service publishes them under the one scheme, `dotted`. `METRIC_SCHEMES` in `src/config/external-calls.js` holds its external call and page request names, and `SCHEME_BY_SERVICE` says which scheme each service publishes its external calls with and, for a journey frontend, its page requests with (see [Call ratios](#call-ratios)). The external call names:
+Each service publishes to CloudWatch, in a namespace that is its CDP name, a duration and a failure metric for each call, with one dimension set naming the dependency and the operation. Every service publishes them under the same names, which `EXTERNAL_CALL_METRIC_NAMES` in `src/config/external-calls.js` holds:
 
-| Scheme   | Services whose external calls use it                                                                                                                              | Duration metric          | Failure metric          | Dimensions                |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------- | ------------------------- |
-| `dotted` | `trade-imports-ins-frontend`, `trade-imports-animals-frontend`, `trade-imports-plants-frontend`, `trade-imports-reference-data`, `trade-imports-dynamics-gateway` | `external.call.duration` | `external.call.failure` | `dependency`, `operation` |
+| Duration metric          | Failure metric          | Dimensions                |
+| ------------------------ | ----------------------- | ------------------------- |
+| `external.call.duration` | `external.call.failure` | `dependency`, `operation` |
 
 The duration is in milliseconds, one raw value for each call, so CloudWatch gives `p50`, `p95` and `p99` from the raw values and `SampleCount` is the call count. The failure metric is 1 for a failed call and 0 for a successful one, so its `Average` is the error rate.
 
-These are the calls, and their names. Use the strings exactly. The report reads each row of `EXTERNAL_CALLS` by the external call names of its service's scheme. Interface is the volumetrics section 9.3 SYN ID the report labels the call with, from the row's `interfaceId`; no service publishes it as a dimension:
+These are the calls, and their names. Use the strings exactly. The report reads each row of `EXTERNAL_CALLS` by those names. Interface is the volumetrics section 9.3 SYN ID the report labels the call with, from the row's `interfaceId`; no service publishes it as a dimension:
 
-| Service (namespace)                                                                             | Scheme   | Dependency          | Operation                  | Interface |
-| ----------------------------------------------------------------------------------------------- | -------- | ------------------- | -------------------------- | --------- |
-| `trade-imports-ins-frontend`, `trade-imports-animals-frontend`, `trade-imports-plants-frontend` | `dotted` | `defra-id`          | `openid-configuration`     | none      |
-| the same three                                                                                  | `dotted` | `defra-id`          | `jwks`                     | `SYN-12`  |
-| the same three                                                                                  | `dotted` | `defra-id`          | `token-exchange`           | `SYN-11`  |
-| the same three                                                                                  | `dotted` | `defra-id`          | `token-refresh`            | `SYN-13`  |
-| `trade-imports-reference-data`                                                                  | `dotted` | `trade-token`       | `client-credentials-token` | `SYN-19`  |
-| `trade-imports-reference-data`                                                                  | `dotted` | `mdm`               | `get-countries`            | `SYN-19`  |
-| `trade-imports-reference-data`                                                                  | `dotted` | `mdm`               | `get-ports-of-entry`       | `SYN-19`  |
-| `trade-imports-dynamics-gateway`                                                                | `dotted` | `azure-service-bus` | `send-message`             | none      |
+| Service (namespace)                                                                             | Dependency          | Operation                  | Interface |
+| ----------------------------------------------------------------------------------------------- | ------------------- | -------------------------- | --------- |
+| `trade-imports-ins-frontend`, `trade-imports-animals-frontend`, `trade-imports-plants-frontend` | `defra-id`          | `openid-configuration`     | none      |
+| the same three                                                                                  | `defra-id`          | `jwks`                     | `SYN-12`  |
+| the same three                                                                                  | `defra-id`          | `token-exchange`           | `SYN-11`  |
+| the same three                                                                                  | `defra-id`          | `token-refresh`            | `SYN-13`  |
+| `trade-imports-reference-data`                                                                  | `trade-token`       | `client-credentials-token` | `SYN-19`  |
+| `trade-imports-reference-data`                                                                  | `mdm`               | `get-countries`            | `SYN-19`  |
+| `trade-imports-reference-data`                                                                  | `mdm`               | `get-ports-of-entry`       | `SYN-19`  |
+| `trade-imports-dynamics-gateway`                                                                | `azure-service-bus` | `send-message`             | none      |
 
 The dependency is the integration id of the stub profile, so a measured row joins to its profile with no mapping. Each service has its own rule for a failed call:
 
@@ -403,7 +403,7 @@ The dependency is the integration id of the stub profile, so a measured row join
 
 Nothing is measured in stub mode, because no call is made.
 
-Each Grafana widget reads one statistic for a namespace, dependency and operation, from the metric of the service's scheme:
+Each Grafana widget reads one statistic for a namespace, dependency and operation, from one of those metrics:
 
 | Widget        | Metric          | Statistic           |
 | ------------- | --------------- | ------------------- |
@@ -450,11 +450,11 @@ A page request is every request except `GET /health`, `GET /favicon.ico`, the st
 | `CALL_COUNTS_ENDPOINT_ENABLED` | on in the workspace stack, off on CDP | Serves `/call-counts`, which needs no sign-in                                           |
 | `CALL_COUNTS_METRICS_ENABLED`  | off locally, on on CDP                | Writes one EMF document per page request: the backend calls and the session resolutions |
 
-Each frontend publishes its page request counts by the page request names of the scheme `SCHEME_BY_SERVICE` gives it, and the report reads them by those names:
+Both frontends publish their page request counts by the names `PAGE_REQUEST_METRIC_NAMES` holds, and the report reads them by those names:
 
-| Scheme   | Frontends whose page requests use it                              | Backend calls                | Session resolutions                | Dimension           |
-| -------- | ----------------------------------------------------------------- | ---------------------------- | ---------------------------------- | ------------------- |
-| `dotted` | `trade-imports-animals-frontend`, `trade-imports-plants-frontend` | `page.request.backend.calls` | `page.request.session.resolutions` | `request.kind=page` |
+| Backend calls                | Session resolutions                | Dimension           |
+| ---------------------------- | ---------------------------------- | ------------------- |
+| `page.request.backend.calls` | `page.request.session.resolutions` | `request.kind=page` |
 
 `page.request.backend.calls` counts every call the frontend makes through its backend client, which includes the calls the upload page makes to cdp-uploader: the frontend routes those through the same client. So a journey that uploads a document reads higher than one backend call a page, and the `backendCallsPerPage` design target of 1 is the figure the report measures that against rather than a description of what a page does today.
 
