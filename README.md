@@ -383,7 +383,7 @@ Each service publishes to CloudWatch, in a namespace that is its CDP name, a dur
 
 The duration is in milliseconds, one raw value for each call, so CloudWatch gives `p50`, `p95` and `p99` from the raw values and `SampleCount` is the call count. The failure metric is 1 for a failed call and 0 for a successful one, so its `Average` is the error rate.
 
-These are the calls, and their names. Use the strings exactly. The report reads each row of `EXTERNAL_CALLS` by the external call names of its service's scheme:
+These are the calls, and their names. Use the strings exactly. The report reads each row of `EXTERNAL_CALLS` by the external call names of its service's scheme. Interface is the volumetrics section 9.3 SYN ID the report labels the call with, from the row's `interfaceId`; no service publishes it as a dimension:
 
 | Service (namespace)                                                                             | Scheme   | Dependency          | Operation                  | Interface |
 | ----------------------------------------------------------------------------------------------- | -------- | ------------------- | -------------------------- | --------- |
