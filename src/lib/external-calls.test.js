@@ -497,7 +497,7 @@ describe('externalCallLines', () => {
     ])
   })
 
-  test('names the dot-case metric and dimensions for a frontend call with no datapoints', () => {
+  test('names the dotted metric and dimensions for a frontend call with no datapoints', () => {
     expect(
       externalCallLines(
         report({
