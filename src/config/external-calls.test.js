@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'vitest'
 
-import { PAGE_REQUEST_SERVICES } from './call-ratios.js'
 import {
   EXTERNAL_CALLS,
+  EXTERNAL_CALL_METRIC_NAMES,
   EXTERNAL_CALL_STATISTICS,
-  METRIC_SCHEMES,
-  SCHEME_BY_SERVICE
+  PAGE_REQUEST_METRIC_NAMES
 } from './external-calls.js'
 import { STUBBED_INTEGRATIONS } from './stub-profiles.js'
 import { unfrozenPaths } from '../test-support/unfrozen-paths.js'
@@ -95,73 +94,32 @@ describe('EXTERNAL_CALLS', () => {
   })
 })
 
-describe('SCHEME_BY_SERVICE', () => {
-  test('reads external calls PascalCase from ins-frontend and dotted from the rest, and page requests dotted from animals-frontend and plants-frontend', () => {
-    expect(SCHEME_BY_SERVICE).toEqual({
-      'trade-imports-ins-frontend': { externalCalls: 'pascal' },
-      'trade-imports-animals-frontend': {
-        externalCalls: 'dotted',
-        pageRequests: 'dotted'
-      },
-      'trade-imports-plants-frontend': {
-        externalCalls: 'dotted',
-        pageRequests: 'dotted'
-      },
-      'trade-imports-reference-data': { externalCalls: 'dotted' },
-      'trade-imports-dynamics-gateway': { externalCalls: 'dotted' }
+describe('EXTERNAL_CALL_METRIC_NAMES', () => {
+  test('names the dotted duration and failure metrics and the dependency and operation dimensions', () => {
+    expect(EXTERNAL_CALL_METRIC_NAMES).toEqual({
+      duration: 'external.call.duration',
+      failure: 'external.call.failure',
+      dependency: 'dependency',
+      operation: 'operation'
     })
   })
 
-  test('names a METRIC_SCHEMES entry for the external calls of every service in EXTERNAL_CALLS', () => {
-    for (const { service } of EXTERNAL_CALLS) {
-      expect(Object.keys(METRIC_SCHEMES)).toContain(
-        SCHEME_BY_SERVICE[service].externalCalls
-      )
-    }
-  })
-
-  test('names a METRIC_SCHEMES entry for the page requests of every frontend in PAGE_REQUEST_SERVICES', () => {
-    for (const { service } of PAGE_REQUEST_SERVICES) {
-      expect(Object.keys(METRIC_SCHEMES)).toContain(
-        SCHEME_BY_SERVICE[service].pageRequests
-      )
-    }
-  })
-
-  test('freezes the services and every entry inside them', () => {
-    expect(unfrozenPaths(SCHEME_BY_SERVICE)).toEqual([])
+  test('is frozen', () => {
+    expect(unfrozenPaths(EXTERNAL_CALL_METRIC_NAMES)).toEqual([])
   })
 })
 
-describe('METRIC_SCHEMES', () => {
-  test('names the PascalCase and the dotted metrics and dimensions of external calls, and the dotted ones of page requests', () => {
-    expect(METRIC_SCHEMES).toEqual({
-      pascal: {
-        externalCalls: {
-          duration: 'ExternalCallDuration',
-          failure: 'ExternalCallFailure',
-          dependency: 'Dependency',
-          operation: 'Operation'
-        }
-      },
-      dotted: {
-        externalCalls: {
-          duration: 'external.call.duration',
-          failure: 'external.call.failure',
-          dependency: 'dependency',
-          operation: 'operation'
-        },
-        pageRequests: {
-          dimension: { Name: 'request.kind', Value: 'page' },
-          backendCalls: 'page.request.backend.calls',
-          sessionResolutions: 'page.request.session.resolutions'
-        }
-      }
+describe('PAGE_REQUEST_METRIC_NAMES', () => {
+  test('names the dotted backend call and session resolution metrics and the request.kind dimension', () => {
+    expect(PAGE_REQUEST_METRIC_NAMES).toEqual({
+      dimension: { Name: 'request.kind', Value: 'page' },
+      backendCalls: 'page.request.backend.calls',
+      sessionResolutions: 'page.request.session.resolutions'
     })
   })
 
-  test('freezes the schemes and every scheme inside them', () => {
-    expect(unfrozenPaths(METRIC_SCHEMES)).toEqual([])
+  test('freezes the names and the dimension inside them', () => {
+    expect(unfrozenPaths(PAGE_REQUEST_METRIC_NAMES)).toEqual([])
   })
 })
 
