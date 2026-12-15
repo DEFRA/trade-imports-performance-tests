@@ -319,7 +319,7 @@ export const addressBookSession = (options) => {
 
   check(edited, {
     'address edited': (page) =>
-      page.status === HTTP_OK && page.url.endsWith(ADDRESS_BOOK_PATH)
+      landedOnAddressTypeTab(page, SESSION_ADDRESS_TYPE)
   })
 
   const deleted = deleteAddress(walker, addressId)
